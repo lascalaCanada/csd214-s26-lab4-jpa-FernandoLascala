@@ -1,10 +1,22 @@
 package bookstore.pojos;
 
+import bookstore.entities.FilamentEntity;
+
 import java.util.Scanner;
 
 public class Filament extends PrinterItem implements SaleableItem {
     // Unique field for filament components
     private String materialType;
+
+
+    /*
+     * CONSTRUCTORS
+    */
+
+    // Empty Constructor
+    public Filament() {
+        super();
+    }
 
     // Full constructor passing values up the three levels of inheritance
     public Filament(String title, double price, int copies, String brand, String materialType) {
@@ -12,11 +24,9 @@ public class Filament extends PrinterItem implements SaleableItem {
         this.materialType = materialType;
     }
 
-    // FIXED: Alternate constructor used by tests to properly bind the technical attribute
-    public Filament(String genericManufacturer, double price, int copies, String materialType) {
-        super("Filament Product", price, copies, genericManufacturer);
-        this.materialType = materialType;
-    }
+    /*
+     * CONSTRUCTORS
+     */
 
     // Getter for material type
     public String getMaterialType() {
@@ -35,6 +45,54 @@ public class Filament extends PrinterItem implements SaleableItem {
         System.out.print("Enter Material Type (e.g., PLA, ABS): ");
         this.materialType = input.nextLine();
     }
+
+
+    /**
+     * Converts a database FilamentEntity into a domain Filament POJO.
+     * @param entity The database entity to convert.
+     * @return A populated Filament object, or null if the entity is null.
+     */
+    public static Filament fromEntity(bookstore.entities.FilamentEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        // Instantiate using the full constructor: title, price, copies, brand, materialType
+        Filament filament = new Filament(
+                entity.getTitle(),
+                entity.getPrice(),
+                entity.getCopies(),
+                entity.getBrand(),
+                entity.getMaterialType()
+        );
+
+        // CRITICAL: Pass the database primary key ID to the domain object
+        // filament.setId(entity.getId());
+        filament.setDbId(entity.getId());
+        return filament;
+    }
+
+
+    /**
+     * Converts this domain Filament POJO back into a database FilamentEntity.
+     * @return A populated FilamentEntity object ready for JPA operations.
+     */
+    public bookstore.entities.FilamentEntity toEntity() {
+        bookstore.entities.FilamentEntity entity = new bookstore.entities.FilamentEntity();
+        entity.setId(this.getDbId());
+
+        // Map inheritance fields from parent levels
+        entity.setTitle(this.getTitle());
+        entity.setPrice(this.getPrice());
+        entity.setCopies(this.getCopies());
+        entity.setBrand(this.getBrand());
+
+        // Map the unique field for Filament
+        entity.setMaterialType(this.getMaterialType());
+
+        return entity;
+    }
+
 
     // Overriding edit to enable modification of all fields down the pipeline
     @Override

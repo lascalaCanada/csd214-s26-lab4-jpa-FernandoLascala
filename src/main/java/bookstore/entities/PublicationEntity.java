@@ -8,7 +8,7 @@ public class PublicationEntity extends ProductEntity {
     @Column(name = "title")
     private String title;
 
-    @Column(name = "price", nullable = false)
+    @Column(name = "price", nullable = false, columnDefinition = "DOUBLE")
     private double price;
 
     @Column(name = "copies", nullable = true)

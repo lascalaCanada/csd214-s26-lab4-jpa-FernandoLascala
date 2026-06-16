@@ -36,6 +36,4 @@ public class FilamentEntity extends PrinterEntity {
     public String getMaterialType() { return materialType; }
     public void setMaterialType(String materialType) { this.materialType = materialType; }
 
-    public int getWeightGrams() { return weightGrams; }
-    public void setWeightGrams(int weightGrams) { this.weightGrams = weightGrams; }
 }

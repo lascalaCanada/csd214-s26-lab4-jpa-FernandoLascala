@@ -19,7 +19,7 @@ public abstract class PrinterEntity extends ProductEntity {
     @Column(name = "copies", nullable = false)
     private int copies;
 
-    @Column(name = "brand", length = 50, nullable = false)
+    @Column(name = "brand", length = 50, nullable = true)
     private String brand;
 
     /**

@@ -8,7 +8,7 @@ public class TicketEntity extends ProductEntity {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "price")
+    @Column(name = "price", nullable = false, columnDefinition = "DOUBLE")
     private double price;
 
     public String getDescription() {

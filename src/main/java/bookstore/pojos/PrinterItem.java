@@ -1,12 +1,14 @@
 package bookstore.pojos;
 
+import org.hibernate.cache.spi.support.AbstractReadWriteAccess;
+
 import java.util.Scanner;
 
 /**
  * Base abstract class representing a generic 3D printing inventory item.
  * This class serves as the POJO layer for console user input management.
  */
-public abstract class PrinterItem {
+public abstract class PrinterItem extends Product {
     private String title;
     private double price;
     private int copies;

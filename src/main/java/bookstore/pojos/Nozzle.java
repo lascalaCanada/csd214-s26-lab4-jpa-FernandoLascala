@@ -1,100 +1,119 @@
 package bookstore.pojos;
 
+import bookstore.entities.NozzleEntity;
 import java.util.Scanner;
 
 public class Nozzle extends PrinterItem implements SaleableItem {
-    // Unique numeric field for printer nozzle hardware
+    // Unique field for nozzle components
     private double diameter;
-    // Technical material specification for the hardware component
-    private String material;
 
-    /* Required blank constructor for data mapping requirements
-    public Nozzle(String genericManufacturer, double v, int i, double v1) {
+    /*
+     * CONSTRUCTORS
+     */
+
+    // Empty Constructor
+    public Nozzle() {
         super();
     }
-    */
 
-    // FIXED: Alternate constructor used by tests to properly bind the technical attribute
-    public Nozzle(String genericManufacturer, double price, int stock, double diameter, String material) {
-        // Pass attributes up to PrinterItem / Product hierarchy
-        super("Nozzle Item", price, stock, genericManufacturer);
-        this.diameter = diameter;
-        this.material = material;
-    }
-
-    // Loaded bucket brigade constructor linking values across the codebase
-    public Nozzle(String title, double price, int copies, String brand, double diameter, String material) {
+    // Full constructor passing values up the three levels of inheritance
+    public Nozzle(String title, double price, int copies, double diameter, String brand) {
         super(title, price, copies, brand);
         this.diameter = diameter;
-        this.material = material;
     }
 
-    // Getter for component specifications
+    /*
+     * GETTERS AND SETTERS
+     */
+
+    // Getter for diameter
     public double getDiameter() {
         return diameter;
     }
 
-    // Setter for component specifications
+    // Setter for diameter
     public void setDiameter(double diameter) {
         this.diameter = diameter;
     }
 
-    // Getter for material specifications
-    public String getMaterial() {
-        return material;
-    }
-
-    // Setter for material specifications
-    public void setMaterial(String material) {
-        this.material = material;
-    }
-
-    // Processing interactive prompt setup via the inheritance architecture
+    // Overriding initialize to process parent setup before local data input
     @Override
     public void initialize(Scanner input) {
         super.initialize(input);
         System.out.print("Enter Nozzle Diameter (e.g., 0.4, 0.6): ");
-        while (!input.hasNextDouble()) {
-            System.out.print("Invalid input. Enter a decimal number for diameter: ");
-            input.next();
-        }
-        this.diameter = input.nextDouble();
-        input.nextLine(); // Clear scanner buffer space
-
-        System.out.print("Enter Nozzle Material (e.g., Brass, Hardened Steel): ");
-        this.material = input.nextLine();
+        this.diameter = Double.parseDouble(input.nextLine());
     }
 
-    // Editing interactive fields tracking inherited and local scope data
+    /**
+     * Converts a database NozzleEntity into a domain Nozzle POJO.
+     * @param entity The database entity to convert.
+     * @return A populated Nozzle object, or null if the entity is null.
+     */
+    public static Nozzle fromEntity(bookstore.entities.NozzleEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        // Instantiate using the full constructor matching the architecture sequence
+        Nozzle nozzle = new Nozzle(
+                entity.getTitle(),
+                entity.getPrice(),
+                entity.getCopies(),
+                entity.getDiameter(),
+                entity.getBrand()
+        );
+
+        // CRITICAL: Pass the database primary key ID to the domain object
+        nozzle.setDbId(entity.getId());
+        return nozzle;
+    }
+
+    /**
+     * Converts this domain Nozzle POJO back into a database NozzleEntity.
+     * @return A populated NozzleEntity object ready for JPA operations.
+     */
+    public bookstore.entities.NozzleEntity toEntity() {
+        bookstore.entities.NozzleEntity entity = new bookstore.entities.NozzleEntity();
+        entity.setId(this.getDbId());
+
+        // Map inheritance fields from parent levels
+        entity.setTitle(this.getTitle());
+        entity.setPrice(this.getPrice());
+        entity.setCopies(this.getCopies());
+        entity.setBrand(this.getBrand());
+
+        // Map the unique field for Nozzle
+        entity.setDiameter(this.getDiameter());
+
+        return entity;
+    }
+
+    // Overriding edit to enable modification of all fields down the pipeline
     @Override
     public void edit(Scanner input) {
         super.edit(input);
-        System.out.print("Enter New Diameter [" + this.diameter + "]: ");
+        System.out.print("Enter New Nozzle Diameter [" + this.diameter + "]: ");
         String line = input.nextLine();
         if (!line.trim().isEmpty()) {
-            try {
-                this.diameter = Double.parseDouble(line);
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid numeric format. Keeping original value.");
-            }
-        }
-
-        System.out.print("Enter New Material [" + this.material + "]: ");
-        line = input.nextLine();
-        if (!line.trim().isEmpty()) {
-            this.material = line;
+            this.diameter = Double.parseDouble(line);
         }
     }
 
-    // Polymorphic sales execution adhering to interface parameters
+    // Polymorphic sales execution tracking inventory updates
     @Override
     public void sellItem() {
         if (getCopies() > 0) {
-            System.out.println("Heating nozzle and processing sale for size " + diameter + "mm made of " + material + "...");
+            System.out.println("Processing sale for Nozzle brand " + getBrand() + " (Size: " + diameter + "mm)...");
             setCopies(getCopies() - 1);
         } else {
-            System.out.println("Error: Out of stock for this nozzle size.");
+            System.out.println("Error: Out of stock for this nozzle item.");
         }
+    }
+
+    // Identity method providing explicit representation including super attributes
+    @Override
+    public String toString() {
+        return super.toString() + ", Type: Nozzle, Diameter: " + diameter + "mm";
     }
 
     /*
@@ -102,25 +121,16 @@ public class Nozzle extends PrinterItem implements SaleableItem {
      */
     @Override
     public boolean equals(Object obj) {
-        // 1. Check if both point to the exact same memory address
         if (this == obj) return true;
-
-        // 2. Safeguard against null objects or class type mismatch
         if (obj == null || getClass() != obj.getClass()) return false;
 
-        // 3. Cast to the subclass type to access the nozzle properties
         Nozzle other = (Nozzle) obj;
-
-        // 4. Safely compare double primitive types and material strings
-        if (Double.compare(this.getDiameter(), other.getDiameter()) != 0) return false;
-        return this.material != null ? this.material.equals(other.material) : other.material == null;
+        return Double.compare(this.diameter, other.diameter) == 0;
     }
 
     // HashCode - Combined math generation based on the technical identity attribute
     @Override
     public int hashCode() {
-        int result = Double.hashCode(getDiameter());
-        result = 31 * result + (material != null ? material.hashCode() : 0);
-        return result;
+        return Double.hashCode(diameter);
     }
 }
