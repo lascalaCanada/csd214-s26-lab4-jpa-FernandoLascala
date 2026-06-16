@@ -123,7 +123,7 @@ public class Filament extends PrinterItem implements SaleableItem {
     }
 
     /*
-     * Equals - Validates item identity based on its technical specifications to solve the Clone Problem
+     * Equals - Validates item identity based on the business key UUID (productId) to ensure logical identity stability.
      */
     @Override
     public boolean equals(Object obj) {
@@ -131,19 +131,19 @@ public class Filament extends PrinterItem implements SaleableItem {
         if (obj == null || getClass() != obj.getClass()) return false;
 
         Filament other = (Filament) obj;
-        String thisMaterial = this.getMaterialType();
-        String otherMaterial = other.getMaterialType();
+        String thisProductId = this.getProductId(); // Inherited from parent class
+        String otherProductId = other.getProductId();
 
-        if (thisMaterial == null) {
-            return otherMaterial == null;
+        if (thisProductId == null) {
+            return otherProductId == null;
         }
-        return thisMaterial.equals(otherMaterial);
+        return thisProductId.equals(otherProductId);
     }
 
-    // HashCode - Combined math generation based on the technical identity attribute
+    // HashCode - Combined math generation based on the business key attribute (productId)
     @Override
     public int hashCode() {
-        String material = getMaterialType();
-        return (material != null) ? material.hashCode() : 0;
+        String productId = getProductId();
+        return (productId != null) ? productId.hashCode() : 0;
     }
 }
