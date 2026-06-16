@@ -75,6 +75,10 @@ public class App {
             System.out.println("2. Add Magazine");
             System.out.println("3. Add DiscMag");
             System.out.println("4. Add Ticket");
+            // 3D Printer
+            System.out.println("5. Add Filament");
+            System.out.println("6. Add Nozzle");
+            // 3D Printer
             System.out.println("99. Exit");
 
             try {
@@ -93,6 +97,10 @@ public class App {
                 case 2: item = new Magazine(); break;
                 case 3: item = new DiscMag(); break;
                 case 4: item = new Ticket(); break;
+                // 3D Printer
+                case 5: item = new Filament(); break;
+                case 6: item = new Nozzle(); break;
+                // 3D Printer
                 default: System.out.println("Invalid selection."); continue;
             }
 
@@ -111,6 +119,12 @@ public class App {
             entity = ((Magazine) item).toEntity();
         } else if (item instanceof Ticket) {
             entity = ((Ticket) item).toEntity();
+        } else if (item instanceof Filament) {
+            // 3D Printer
+            entity = ((Filament) item).toEntity();
+        } else if (item instanceof Nozzle) {
+            entity = ((Nozzle) item).toEntity();
+            // 3D Printer
         }
 
         if (entity != null) {
@@ -139,6 +153,10 @@ public class App {
             System.out.println("3. Magazines Only");
             System.out.println("4. DiscMags Only");
             System.out.println("5. Tickets Only");
+            // 3D Printer
+            System.out.println("6. Filament");
+            System.out.println("7. Nozzle");
+            // 3D Printer
             System.out.println("99. Exit");
 
             try {
@@ -158,6 +176,10 @@ public class App {
                 case 3: filterClass = MagazineEntity.class; break;
                 case 4: filterClass = DiscMagEntity.class; break;
                 case 5: filterClass = TicketEntity.class; break;
+                // 3D Printer
+                case 6: filterClass = FilamentEntity.class; break;
+                case 7: filterClass = NozzleEntity.class; break;
+                // 3D Printer
                 default: System.out.println("Invalid selection."); continue;
             }
 
@@ -186,6 +208,12 @@ public class App {
             System.out.println(Magazine.fromEntity((MagazineEntity) entity));
         } else if (entity instanceof TicketEntity) {
             System.out.println(Ticket.fromEntity((TicketEntity) entity));
+        } else if (entity instanceof FilamentEntity) {
+            // 3D Printer
+            System.out.println(Filament.fromEntity((FilamentEntity) entity));
+        } else if (entity instanceof NozzleEntity) {
+            System.out.println(Nozzle.fromEntity((NozzleEntity) entity));
+            // 3D Printer
         }
     }
 
@@ -224,6 +252,16 @@ public class App {
                     Ticket dto = Ticket.fromEntity((TicketEntity) entity);
                     dto.edit(this.input);
                     em.merge(dto.toEntity());
+                    // 3D Printer
+                } else if (entity instanceof FilamentEntity) {
+                    Filament dto = Filament.fromEntity((FilamentEntity) entity);
+                    dto.edit(this.input);
+                    em.merge(dto.toEntity());
+                } else if (entity instanceof NozzleEntity) {
+                    Nozzle dto = Nozzle.fromEntity((NozzleEntity) entity);
+                    dto.edit(this.input);
+                    em.merge(dto.toEntity());
+                    // 3D Printer
                 }
 
                 em.getTransaction().commit();
@@ -302,6 +340,16 @@ public class App {
                     Ticket dto = Ticket.fromEntity((TicketEntity) entity);
                     cashTill.sellItem(dto);
                     em.merge(dto.toEntity());
+                    // 3D Printer
+                } else if (entity instanceof FilamentEntity) {
+                    Filament dto = Filament.fromEntity((FilamentEntity) entity);
+                    cashTill.sellItem(dto);
+                    em.merge(dto.toEntity());
+                } else if (entity instanceof NozzleEntity) {
+                    Nozzle dto = Nozzle.fromEntity((NozzleEntity) entity);
+                    cashTill.sellItem(dto);
+                    em.merge(dto.toEntity());
+                    // 3D Printer
                 }
 
                 em.getTransaction().commit();
@@ -357,6 +405,34 @@ public class App {
                 );
                 em.persist(dm);
 
+
+                // 3D Printer
+                // Filament Data Generation
+                FilamentEntity filament = new FilamentEntity(
+                        faker.idNumber().valid(),                              // productId
+                        "Premium Filament: " + faker.commerce().material(),    // title
+                        faker.number().randomDouble(2, 20, 65),                // price
+                        faker.number().numberBetween(10, 100),                 // copies
+                        faker.company().name(),                                // brand
+                        faker.options().option("PLA", "PETG", "ABS"),           // materialType
+                        faker.number().numberBetween(500, 1000)                // weightGrams
+                );
+                em.persist(filament);
+
+                // Nozzle Data Generation
+                NozzleEntity nozzle = new NozzleEntity(
+                        faker.idNumber().valid(),                              // productId
+                        "Precision Nozzle: " + faker.commerce().productName(), // title
+                        faker.number().randomDouble(2, 5, 30),                 // price
+                        faker.number().numberBetween(5, 50),                   // copies
+                        faker.company().name(),                                // brand
+                        faker.options().option(0.4, 0.6, 0.2, 0.8),            // diameter (double)
+                        faker.options().option("Brass", "Hardened Steel")      // material (or any extra technical field it has)
+                );
+                em.persist(nozzle);
+                // 3D Printer
+
+
                 // Ticket
                 TicketEntity t = new TicketEntity();
                 t.setDescription("Concert: " + faker.rockBand().name());
@@ -390,7 +466,12 @@ public class App {
                 pojo = Magazine.fromEntity((MagazineEntity) entity);
             } else if (entity instanceof TicketEntity) {
                 pojo = Ticket.fromEntity((TicketEntity) entity);
-            }
+                // 3D Printer
+            } else if (entity instanceof FilamentEntity) {
+                pojo = Filament.fromEntity((FilamentEntity) entity);
+            } else if (entity instanceof NozzleEntity) {
+                pojo = Nozzle.fromEntity((NozzleEntity) entity);
+            }   // 3D Printer
 
             // Check logically if this database item matches the expected item
             if (pojo != null && pojo.equals(item)) {
